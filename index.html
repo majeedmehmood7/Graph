@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gene Variant Count Horizontal Bar Chart</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #fff;
+            flex-direction: column;
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 1200px;
+            margin-bottom: 20px;
+            
+        }
+        canvas {
+            max-width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        button {
+            background-color: #1e3c72;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2a5298;
+        }
+    </style>
+</head>
+<body>
+    <div class="chart-container" id="chartContainer">
+        <h1>Gene Variant Count Distribution</h1>
+        <canvas id="geneChart"></canvas>
+    </div>
+    <button onclick="downloadPDF()">Download as PDF</button>
+
+    <script>
+        const ctx = document.getElementById('geneChart').getContext('2d');
+        
+        const data = {
+            labels: [
+                'ASPM', 'WDR62', 'MBOAT7', 'SACS', 'TRAPPC9', 
+                'CEP135', 'GPR56', 'MCPH1', 'NSUN2', 'PIDD1', 
+                'TPO', 'TUSC3', 'VPS13B', 'ZFYVE26', 'ALS2', 
+                'ANK3', 'AP4B1', 'AP4M1', 'CASC5', 'CDK5RAP2', 
+                'CENPJ', 'CEP152', 'CRADD', 'CYP2U1', 'DCAF17', 
+                'DCC', 'FRAS1', 'GJB1', 'GNE', 'GPT2', 
+                'IL1RAPL1', 'LAMA3', 'LINGO1', 'MAN1B1', 'METTL23', 
+                'METTL4', 'MFSD2A', 'SPG11', 'TANGO2', 'TBC1D23', 
+                'TMEM67', 'TRANK1', 'TRMT1', 'VPS35', 'STIL', 'Other'
+            ],
+            datasets: [{
+                label: 'Variant Count',
+                data: [
+                    54, 19, 7, 6, 5, 
+                    3, 3, 3, 3, 3, 
+                    3, 3, 3, 3, 2, 
+                    2, 2, 2, 2, 2, 
+                    2, 2, 2, 2, 2, 
+                    2, 2, 2, 2, 2, 
+                    2, 2, 2, 2, 2, 
+                    2, 2, 2, 2, 2, 
+                    2, 2, 2, 2, 2, 1
+                ],
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(54, 162, 235, 0.8)',
+                    'rgba(255, 206, 86, 0.8)',
+                    'rgba(153, 102, 255, 0.8)',
+                    'rgba(255, 159, 64, 0.8)',
+                    'rgba(199, 199, 199, 0.8)',
+                    'rgba(83, 102, 255, 0.8)',
+                    'rgba(255, 99, 71, 0.8)',
+                    'rgba(60, 179, 113, 0.8)',
+                    ...Array(36).fill('rgba(100, 149, 237, 0.8)')
+                ],
+                borderColor: [
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)',
+                    'rgba(199, 199, 199, 1)',
+                    'rgba(83, 102, 255, 1)',
+                    'rgba(255, 99, 71, 1)',
+                    'rgba(60, 179, 113, 1)',
+                    ...Array(36).fill('rgba(100, 149, 237, 1)')
+                ],
+                borderWidth: 1
+            }]
+        };
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: data,
+            options: {
+                indexAxis: 'y', // Makes the bar chart horizontal
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            color: '#1e3c72',
+                            font: { size: 14 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleFont: { size: 16 },
+                        bodyFont: { size: 14 },
+                        padding: 10
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Variant Count',
+                            color: '#1e3c72',
+                            font: { size: 16 }
+                        },
+                        ticks: {
+                            color: '#1e3c72',
+                            font: { size: 12 },
+                            stepSize: 10
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Genes',
+                            color: '#1e3c72',
+                            font: { size: 16 }
+                        },
+                        ticks: {
+                            color: '#1e3c72',
+                            font: { size: 12 }
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1500,
+                    easing: 'easeOutBounce'
+                }
+            }
+        });
+
+        function downloadPDF() {
+            const element = document.getElementById('chartContainer');
+            html2pdf()
+                .set({
+                    filename: 'gene_variant_count_chart.pdf',
+                    margin: 10,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                })
+                .from(element)
+                .save();
+        }
+    </script>
+</body>
+</html>
